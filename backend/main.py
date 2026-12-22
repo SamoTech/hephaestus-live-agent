@@ -57,7 +57,8 @@ LIVE_CONFIG = types.LiveConnectConfig(
 )
 
 # Thought pattern: Gemini leaks thoughts as **Title Case** text parts
-_THOUGHT_RE = re.compile(r'^\*\*[A-Z][^*]+\*\*')
+_THOUGHT_RE = re.compile(r"^\*\*[A-Z][^*]+\*\*")
+
 
 def is_thought(text: str) -> bool:
     return bool(_THOUGHT_RE.match(text.strip()))
@@ -71,10 +72,12 @@ async def ws_to_gemini(ws: WebSocket, session):
             if data.get("type") == "text":
                 await session.send(input=data["text"], end_of_turn=True)
             elif data.get("type") == "image":
-                await session.send(input={
-                    "mime_type": data.get("mime_type", "image/jpeg"),
-                    "data": data["data"],
-                })
+                await session.send(
+                    input={
+                        "mime_type": data.get("mime_type", "image/jpeg"),
+                        "data": data["data"],
+                    }
+                )
     except WebSocketDisconnect:
         pass
     except Exception as e:
@@ -92,11 +95,15 @@ async def gemini_to_ws(ws: WebSocket, session):
                 raw = response.data
                 if raw:
                     audio_b64 = base64.b64encode(raw).decode("utf-8")
-                    await ws.send_text(json.dumps({
-                        "type": "model_audio",
-                        "data": audio_b64,
-                        "mime_type": "audio/pcm;rate=24000",
-                    }))
+                    await ws.send_text(
+                        json.dumps(
+                            {
+                                "type": "model_audio",
+                                "data": audio_b64,
+                                "mime_type": "audio/pcm;rate=24000",
+                            }
+                        )
+                    )
                     if not audio_started:
                         audio_started = True
                         await ws.send_text(json.dumps({"type": "audio_start"}))
@@ -109,29 +116,37 @@ async def gemini_to_ws(ws: WebSocket, session):
                 if sc:
                     model_turn = getattr(sc, "model_turn", None)
                     if model_turn:
-                        for part in (getattr(model_turn, "parts", []) or []):
+                        for part in getattr(model_turn, "parts", []) or []:
                             if getattr(part, "thought", False):
                                 continue
                             if hasattr(part, "text") and part.text:
                                 if not is_thought(part.text):
-                                    await ws.send_text(json.dumps({
-                                        "type": "model_text",
-                                        "text": part.text,
-                                    }))
+                                    await ws.send_text(
+                                        json.dumps(
+                                            {
+                                                "type": "model_text",
+                                                "text": part.text,
+                                            }
+                                        )
+                                    )
                             if hasattr(part, "inline_data") and part.inline_data:
                                 try:
                                     audio_b64 = base64.b64encode(
                                         part.inline_data.data
                                     ).decode("utf-8")
-                                    await ws.send_text(json.dumps({
-                                        "type": "model_audio",
-                                        "data": audio_b64,
-                                        "mime_type": getattr(
-                                            part.inline_data,
-                                            "mime_type",
-                                            "audio/pcm;rate=24000"
-                                        ),
-                                    }))
+                                    await ws.send_text(
+                                        json.dumps(
+                                            {
+                                                "type": "model_audio",
+                                                "data": audio_b64,
+                                                "mime_type": getattr(
+                                                    part.inline_data,
+                                                    "mime_type",
+                                                    "audio/pcm;rate=24000",
+                                                ),
+                                            }
+                                        )
+                                    )
                                 except Exception:
                                     pass
             except Exception:
@@ -183,8 +198,12 @@ async def get_skills():
 async def get_skill_prompt(skill_key: str):
     """Get the full system prompt for a specific skill."""
     from config.prompts import PROMPTS
+
     if skill_key not in PROMPTS:
-        return {"error": f"Skill '{skill_key}' not found.", "available": list(PROMPTS.keys())}
+        return {
+            "error": f"Skill '{skill_key}' not found.",
+            "available": list(PROMPTS.keys()),
+        }
     return {
         "skill": skill_key,
         "prompt": get_prompt(skill_key),
@@ -198,11 +217,13 @@ async def list_models():
     try:
         models = []
         for m in client.models.list():
-            models.append({
-                "name": m.name,
-                "display_name": getattr(m, "display_name", ""),
-                "supported_actions": getattr(m, "supported_actions", []),
-            })
+            models.append(
+                {
+                    "name": m.name,
+                    "display_name": getattr(m, "display_name", ""),
+                    "supported_actions": getattr(m, "supported_actions", []),
+                }
+            )
         return {
             "total": len(models),
             "active_model": GEMINI_MODEL,
@@ -222,11 +243,13 @@ async def list_live_models():
             actions = getattr(m, "supported_actions", []) or []
             action_strs = [str(a).lower() for a in actions]
             if any("bidi" in a or "live" in a for a in action_strs):
-                live_models.append({
-                    "name": m.name,
-                    "display_name": getattr(m, "display_name", ""),
-                    "supported_actions": actions,
-                })
+                live_models.append(
+                    {
+                        "name": m.name,
+                        "display_name": getattr(m, "display_name", ""),
+                        "supported_actions": actions,
+                    }
+                )
         return {
             "total": len(live_models),
             "active_model": GEMINI_MODEL,
@@ -242,10 +265,14 @@ async def live_endpoint(ws: WebSocket):
     print("[BACKEND] Client connected to /ws/live")
 
     if not client:
-        await ws.send_text(json.dumps({
-            "type": "error",
-            "text": "GEMINI_API_KEY is missing. Please configure it in the backend .env file.",
-        }))
+        await ws.send_text(
+            json.dumps(
+                {
+                    "type": "error",
+                    "text": "GEMINI_API_KEY is missing. Please configure it in the backend .env file.",
+                }
+            )
+        )
         await ws.close()
         return
 
@@ -264,10 +291,14 @@ async def live_endpoint(ws: WebSocket):
         ) as live_session:
             print(f"[BACKEND] Connected to Gemini Live ({GEMINI_MODEL})")
 
-            await ws.send_text(json.dumps({
-                "type": "system",
-                "text": f"Connected to Hephaestus AI [{skill} mode]. Camera feed active.",
-            }))
+            await ws.send_text(
+                json.dumps(
+                    {
+                        "type": "system",
+                        "text": f"Connected to Hephaestus AI [{skill} mode]. Camera feed active.",
+                    }
+                )
+            )
 
             send_task = asyncio.create_task(ws_to_gemini(ws, live_session))
             recv_task = asyncio.create_task(gemini_to_ws(ws, live_session))
@@ -282,10 +313,14 @@ async def live_endpoint(ws: WebSocket):
         if "10054" not in err:
             print(f"[BACKEND] Error: {err}")
             try:
-                await ws.send_text(json.dumps({
-                    "type": "error",
-                    "text": f"Backend error: {err}",
-                }))
+                await ws.send_text(
+                    json.dumps(
+                        {
+                            "type": "error",
+                            "text": f"Backend error: {err}",
+                        }
+                    )
+                )
             except Exception:
                 pass
     finally:
@@ -298,6 +333,7 @@ async def live_endpoint(ws: WebSocket):
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(
         "main:app",
         host=HOST,
