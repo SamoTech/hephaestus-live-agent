@@ -204,22 +204,22 @@ DEVELOPER_PROMPT = CODER_PROMPT
 # ─────────────────────────────────────────────
 PROMPTS = {
     # Core skills
-    "default":            DEFAULT_PROMPT,
-    "researcher":         RESEARCHER_PROMPT,
-    "coder":              CODER_PROMPT,
-    "software_engineer":  SOFTWARE_ENGINEER_PROMPT,
-    "code_reviewer":      CODE_REVIEWER_PROMPT,
-    "autonomous_agent":   AUTONOMOUS_AGENT_PROMPT,
-    "writer":             WRITER_PROMPT,
-    "ui_designer":        UI_DESIGNER_PROMPT,
-    "analyst":            ANALYST_PROMPT,
-    "pair_programmer":    PAIR_PROGRAMMER_PROMPT,
+    "default": DEFAULT_PROMPT,
+    "researcher": RESEARCHER_PROMPT,
+    "coder": CODER_PROMPT,
+    "software_engineer": SOFTWARE_ENGINEER_PROMPT,
+    "code_reviewer": CODE_REVIEWER_PROMPT,
+    "autonomous_agent": AUTONOMOUS_AGENT_PROMPT,
+    "writer": WRITER_PROMPT,
+    "ui_designer": UI_DESIGNER_PROMPT,
+    "analyst": ANALYST_PROMPT,
+    "pair_programmer": PAIR_PROGRAMMER_PROMPT,
     # Original skills
-    "engineering":        ENGINEERING_PROMPT,
-    "education":          EDUCATION_PROMPT,
-    "creative":           CREATIVE_PROMPT,
+    "engineering": ENGINEERING_PROMPT,
+    "education": EDUCATION_PROMPT,
+    "creative": CREATIVE_PROMPT,
     # Legacy alias
-    "developer":          DEVELOPER_PROMPT,
+    "developer": DEVELOPER_PROMPT,
 }
 
 
@@ -241,22 +241,19 @@ def get_prompt(prompt_type: str = "default") -> str:
 def list_skills() -> list[dict]:
     """Return a list of all available skills with their keys and descriptions."""
     descriptions = {
-        "default":           "General-purpose visual assistant",
-        "researcher":        "Accurate, structured research answers (Perplexity-style)",
-        "coder":             "Expert code generation, debugging & review (Cursor-style)",
+        "default": "General-purpose visual assistant",
+        "researcher": "Accurate, structured research answers (Perplexity-style)",
+        "coder": "Expert code generation, debugging & review (Cursor-style)",
         "software_engineer": "Autonomous end-to-end software task execution (Devin-style)",
-        "code_reviewer":     "Deep, actionable multi-dimension code review (Windsurf-style)",
-        "autonomous_agent":  "Multi-step task planning & autonomous execution (Manus-style)",
-        "writer":            "Expert writing, editing & summarization (NotionAI-style)",
-        "ui_designer":       "UI/UX design feedback & component generation (v0-style)",
-        "analyst":           "Data analysis, reasoning & structured insight (Gemini-style)",
-        "pair_programmer":   "Real-time collaborative coding companion (Windsurf Cascade-style)",
-        "engineering":       "Circuit design & hardware debugging",
-        "education":         "Patient step-by-step tutoring",
-        "creative":          "Artistic feedback & design consultation",
-        "developer":         "Alias for coder skill",
+        "code_reviewer": "Deep, actionable multi-dimension code review (Windsurf-style)",
+        "autonomous_agent": "Multi-step task planning & autonomous execution (Manus-style)",
+        "writer": "Expert writing, editing & summarization (NotionAI-style)",
+        "ui_designer": "UI/UX design feedback & component generation (v0-style)",
+        "analyst": "Data analysis, reasoning & structured insight (Gemini-style)",
+        "pair_programmer": "Real-time collaborative coding companion (Windsurf Cascade-style)",
+        "engineering": "Circuit design & hardware debugging",
+        "education": "Patient step-by-step tutoring",
+        "creative": "Artistic feedback & design consultation",
+        "developer": "Alias for coder skill",
     }
-    return [
-        {"key": key, "description": descriptions.get(key, "")}
-        for key in PROMPTS
-    ]
+    return [{"key": key, "description": descriptions.get(key, "")} for key in PROMPTS]
