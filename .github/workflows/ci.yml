@@ -42,7 +42,7 @@ jobs:
     - name: Test with pytest
       working-directory: ./backend
       run: |
-        pytest tests/ --cov=. --cov-report=xml || echo "No tests yet"
+        pytest tests/ --cov=. --cov-report=xml
 
   frontend-test:
     runs-on: ubuntu-latest
