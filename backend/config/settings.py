@@ -6,7 +6,9 @@ from typing import List
 # API Configuration
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 # Live API (bidiGenerateContent) compatible model confirmed via /models/live
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "models/gemini-2.5-flash-native-audio-preview-12-2025")
+GEMINI_MODEL = os.getenv(
+    "GEMINI_MODEL", "models/gemini-2.5-flash-native-audio-preview-12-2025"
+)
 
 # Server Configuration
 HOST = os.getenv("HOST", "0.0.0.0")
@@ -15,8 +17,7 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 
 # CORS Configuration
 CORS_ORIGINS: List[str] = os.getenv(
-    "CORS_ORIGINS",
-    "http://localhost:5173,http://localhost:3000"
+    "CORS_ORIGINS", "http://localhost:5173,http://localhost:3000"
 ).split(",")
 
 # WebSocket Configuration
